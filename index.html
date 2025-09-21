@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 Центр Поддержки</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #667eea 100%);
+            min-height: 100vh;
+            padding: 15px;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px 0;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .logo {
+            font-size: 48px;
+            margin-bottom: 10px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            background: linear-gradient(45deg, #fff, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .admin-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        .admin-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .admin-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .admin-card.selected {
+            border-color: #00ff88;
+            background: rgba(0, 255, 136, 0.1);
+            transform: scale(1.02);
+        }
+
+        .admin-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .admin-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-right: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .admin-info h3 {
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+
+        .admin-info p {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .admin-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .stat {
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 16px;
+            font-weight: bold;
+            display: block;
+            color: #00d4ff;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            opacity: 0.7;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-online {
+            background: #00ff88;
+            box-shadow: 0 0 10px #00ff88;
+        }
+
+        .status-offline {
+            background: #888;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .connect-button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #00ff88, #00d4ff);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .connect-button:hover {
+            background: linear-gradient(45deg, #00d4ff, #00ff88);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 255, 136, 0.4);
+        }
+
+        .connect-button.connecting {
+            background: #ffa500;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .connect-button.connected {
+            background: #00ff88;
+            cursor: not-allowed;
+        }
+
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(102, 126, 234, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            color: white;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .success-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #00ff88, #00d4ff);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1001;
+            color: white;
+            text-align: center;
+        }
+
+        .success-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 1s ease-out;
+        }
+
+        .success-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .success-subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.7;
+        }
+
+        .debug-info {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-family: monospace;
+            z-index: 1000;
+            max-width: 200px;
+            word-wrap: break-word;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🚀</div>
+            <h1 class="title">Центр Поддержки</h1>
+            <p class="subtitle">Выберите администратора для связи</p>
+        </div>
+
+        <div id="admin-list" class="admin-list">
+            <!-- Админы будут загружены здесь -->
+        </div>
+
+        <div id="empty-state" class="empty-state" style="display: none;">
+            <div class="empty-icon">👨‍💼</div>
+            <h2>Администраторы не найдены</h2>
+            <p>Попробуйте обновить приложение</p>
+        </div>
+    </div>
+
+    <div id="loading-screen" class="loading-screen">
+        <div class="spinner"></div>
+        <p>Загрузка администраторов...</p>
+    </div>
+
+    <div id="success-screen" class="success-screen">
+        <div class="success-icon">✅</div>
+        <h1 class="success-title">Подключение установлено!</h1>
+        <p class="success-subtitle">Администратор получил ваш запрос<br>Возвращайтесь в бот для общения</p>
+    </div>
+
+    <!-- Debug info -->
+    <div id="debug-info" class="debug-info" style="display: none;"></div>
+
+    <script>
+        class AdminConnector {
+            constructor() {
+                this.admins = [];
+                this.user = null;
+                this.tg = window.Telegram?.WebApp;
+                this.isDebug = false;
+                this.selectedAdmin = null;
+
+                this.init();
+            }
+
+            init() {
+                console.log('🚀 Инициализация AdminConnector');
+
+                // Инициализация Telegram WebApp
+                if (this.tg) {
+                    this.tg.ready();
+                    this.tg.expand();
+                    this.tg.MainButton.hide();
+                    console.log('📱 Telegram WebApp инициализирован');
+
+                    // Настраиваем кнопку закрытия
+                    this.tg.onEvent('mainButtonClicked', () => {
+                        this.tg.close();
+                    });
+
+                } else {
+                    console.warn('⚠️ Telegram WebApp недоступен - режим отладки');
+                    this.isDebug = true;
+                    this.showDebug('Debug Mode Active');
+                }
+
+                // Загружаем данные
+                setTimeout(() => {
+                    this.loadData();
+                }, 500);
+            }
+
+            loadData() {
+                console.log('📊 Загрузка данных...');
+
+                try {
+                    // Получаем данные из URL параметров
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const dataParam = urlParams.get('data');
+
+                    if (dataParam) {
+                        console.log('📦 Найдены данные в URL');
+                        const decodedData = this.decodeBase64Data(dataParam);
+
+                        this.admins = decodedData.admins || [];
+                        this.user = decodedData.user || { id: 'test_user' };
+
+                        console.log('✅ Данные загружены:', {
+                            admins: this.admins.length,
+                            user: this.user
+                        });
+
+                        this.showDebug(`Loaded: ${this.admins.length} admins`);
+                    } else {
+                        console.log('ℹ️ Данные в URL не найдены - используем тестовые');
+                        this.loadTestData();
+                    }
+
+                    this.render();
+
+                } catch (error) {
+                    console.error('❌ Ошибка загрузки данных:', error);
+                    this.showDebug(`Error: ${error.message}`);
+                    this.loadTestData();
+                    this.render();
+                }
+            }
+
+            decodeBase64Data(encodedData) {
+                try {
+                    // Декодируем URL-encoded строку
+                    const urlDecoded = decodeURIComponent(encodedData);
+
+                    // Декодируем Base64
+                    const base64Decoded = atob(urlDecoded);
+
+                    // Конвертируем в UTF-8
+                    const bytes = new Uint8Array(base64Decoded.length);
+                    for (let i = 0; i < base64Decoded.length; i++) {
+                        bytes[i] = base64Decoded.charCodeAt(i);
+                    }
+
+                    const utf8String = new TextDecoder('utf-8').decode(bytes);
+
+                    // Парсим JSON
+                    return JSON.parse(utf8String);
+
+                } catch (error) {
+                    console.error('❌ Ошибка декодирования данных:', error);
+                    throw new Error('Не удалось декодировать данные');
+                }
+            }
+
+            loadTestData() {
+                console.log('🧪 Загрузка тестовых данных');
+
+                this.admins = [
+                    {
+                        id: 5518423575,
+                        tag: "roman",
+                        role: "Владелец",
+                        status: "online",
+                        accent_color: "#667eea",
+                        rating: 5.0,
+                        specialization: "Все вопросы",
+                        response_time: "2 мин",
+                        dialogs_count: 156,
+                        avatar: "👑"
+                    },
+                    {
+                        id: 123456789,
+                        tag: "support",
+                        role: "Техподдержка", 
+                        status: "online",
+                        accent_color: "#f093fb",
+                        rating: 4.8,
+                        specialization: "Технические вопросы",
+                        response_time: "5 мин",
+                        dialogs_count: 89,
+                        avatar: "🎧"
+                    }
+                ];
+
+                this.user = { id: 'test_user_123' };
+                this.showDebug('Test data loaded');
+            }
+
+            render() {
+                console.log('🎨 Рендеринг интерфейса');
+
+                const loadingScreen = document.getElementById('loading-screen');
+                const adminList = document.getElementById('admin-list');
+                const emptyState = document.getElementById('empty-state');
+
+                // Скрываем экран загрузки
+                loadingScreen.style.display = 'none';
+
+                if (!this.admins || this.admins.length === 0) {
+                    adminList.style.display = 'none';
+                    emptyState.style.display = 'block';
+                    return;
+                }
+
+                // Показываем список админов
+                adminList.style.display = 'block';
+                emptyState.style.display = 'none';
+
+                // Очищаем список
+                adminList.innerHTML = '';
+
+                // Создаем карточки админов
+                this.admins.forEach((admin, index) => {
+                    const card = this.createAdminCard(admin, index);
+                    adminList.appendChild(card);
+                });
+
+                console.log(`✅ Отрендерено ${this.admins.length} карточек админов`);
+            }
+
+            createAdminCard(admin, index) {
+                const card = document.createElement('div');
+                card.className = 'admin-card';
+                card.style.animationDelay = `${index * 0.1}s`;
+                card.dataset.adminId = admin.id;
+
+                const isOnline = admin.status === 'online';
+                const statusClass = isOnline ? 'status-online' : 'status-offline';
+                const statusText = isOnline ? 'Онлайн' : 'Оффлайн';
+
+                card.innerHTML = `
+                    <div class="admin-header">
+                        <div class="admin-avatar" style="background: ${admin.accent_color || '#667eea'}">
+                            ${admin.avatar || '👨‍💼'}
+                        </div>
+                        <div class="admin-info">
+                            <h3>#${admin.tag}</h3>
+                            <p>${admin.role || 'Администратор'}</p>
+                        </div>
+                    </div>
+
+                    <div class="admin-stats">
+                        <div class="stat">
+                            <span class="stat-value">⭐${admin.rating || 5.0}</span>
+                            <span class="stat-label">Рейтинг</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">${admin.dialogs_count || 0}</span>
+                            <span class="stat-label">Диалогов</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">${admin.response_time || '5 мин'}</span>
+                            <span class="stat-label">Ответ</span>
+                        </div>
+                    </div>
+
+                    <div class="status">
+                        <div class="status-dot ${statusClass}"></div>
+                        <span>${statusText} • ${admin.specialization || 'Общие вопросы'}</span>
+                    </div>
+
+                    <button class="connect-button" onclick="connectToAdmin(${admin.id}, '${admin.tag}')">
+                        🔗 Подключиться к администратору
+                    </button>
+                `;
+
+                return card;
+            }
+
+            connectToAdmin(adminId, adminTag) {
+                console.log(`🎯 Подключение к админу: ID=${adminId}, Tag=${adminTag}`);
+
+                const admin = this.admins.find(a => a.id == adminId);
+                if (!admin) {
+                    console.error('❌ Админ не найден:', adminId);
+                    this.showDebug('Error: Admin not found');
+                    return;
+                }
+
+                // Находим карточку и кнопку
+                const card = document.querySelector(`[data-admin-id="${adminId}"]`);
+                const button = card?.querySelector('.connect-button');
+
+                if (card && button) {
+                    // Визуальная обратная связь
+                    card.classList.add('selected');
+                    button.classList.add('connecting');
+                    button.innerHTML = '⏳ Подключение...';
+                    button.disabled = true;
+                }
+
+                this.selectedAdmin = admin;
+                this.showDebug(`Connecting to: ${adminTag}`);
+
+                // Подготавливаем команду для отправки
+                const connectCommand = `/connect_admin_${adminId}_${adminTag}`;
+
+                console.log('📤 Отправка команды подключения:', connectCommand);
+
+                // Отправляем команду
+                this.sendConnectCommand(connectCommand, button, card);
+            }
+
+            sendConnectCommand(command, button, card) {
+                console.log('📨 Отправка команды подключения в бот...');
+
+                try {
+                    if (this.tg && this.tg.sendData) {
+                        // Отправляем команду в бот
+                        const commandData = {
+                            type: 'connect_command',
+                            command: command,
+                            admin_id: this.selectedAdmin.id,
+                            admin_tag: this.selectedAdmin.tag,
+                            admin_info: {
+                                role: this.selectedAdmin.role,
+                                specialization: this.selectedAdmin.specialization,
+                                rating: this.selectedAdmin.rating
+                            },
+                            user_id: this.user?.id,
+                            timestamp: new Date().toISOString()
+                        };
+
+                        console.log('📱 Отправка через Telegram WebApp:', commandData);
+                        this.tg.sendData(JSON.stringify(commandData));
+
+                        // Показываем успех
+                        setTimeout(() => {
+                            this.showConnectionSuccess();
+                        }, 1000);
+
+                    } else {
+                        // Режим отладки
+                        console.log('🧪 Режим отладки - имитация отправки команды');
+                        console.log('📝 Команда для отправки:', command);
+
+                        // Показываем команду пользователю в отладке
+                        alert(`🧪 ОТЛАДКА:\n\nКоманда для бота:\n${command}\n\nВ реальном режиме эта команда будет автоматически отправлена в бот для подключения к админу #${this.selectedAdmin.tag}`);
+
+                        setTimeout(() => {
+                            this.showConnectionSuccess();
+                        }, 1500);
+                    }
+
+                } catch (error) {
+                    console.error('❌ Ошибка отправки команды:', error);
+
+                    if (button) {
+                        button.classList.remove('connecting');
+                        button.classList.add('error');
+                        button.innerHTML = '❌ Ошибка подключения';
+                        button.style.background = '#ff4757';
+
+                        // Восстанавливаем через 3 секунды
+                        setTimeout(() => {
+                            button.classList.remove('error');
+                            button.style.background = '';
+                            button.innerHTML = '🔗 Подключиться к администратору';
+                            button.disabled = false;
+                            if (card) card.classList.remove('selected');
+                        }, 3000);
+                    }
+
+                    this.showDebug(`Error: ${error.message}`);
+                }
+            }
+
+            showConnectionSuccess() {
+                console.log('✅ Показываем экран успешного подключения');
+
+                const successScreen = document.getElementById('success-screen');
+                successScreen.style.display = 'flex';
+
+                // Обновляем информацию
+                const adminInfo = this.selectedAdmin;
+                const successTitle = document.querySelector('.success-title');
+                const successSubtitle = document.querySelector('.success-subtitle');
+
+                if (successTitle && successSubtitle && adminInfo) {
+                    successTitle.textContent = `Подключение к #${adminInfo.tag} установлено!`;
+                    successSubtitle.innerHTML = `${adminInfo.avatar} Администратор "${adminInfo.role}" получил ваш запрос<br>Возвращайтесь в бот для начала диалога`;
+                }
+
+                this.showDebug('Connection successful');
+
+                // Автоматически закрываем через 3 секунды
+                setTimeout(() => {
+                    if (this.tg && this.tg.close) {
+                        this.tg.close();
+                    }
+                }, 3000);
+            }
+
+            showDebug(message) {
+                if (!this.isDebug) return;
+
+                const debugInfo = document.getElementById('debug-info');
+                if (debugInfo) {
+                    debugInfo.style.display = 'block';
+                    debugInfo.textContent = `Debug: ${message}`;
+                }
+            }
+        }
+
+        // Глобальная переменная для доступа к экземпляру
+        let adminConnectorInstance = null;
+
+        // Глобальная функция для подключения к админу
+        function connectToAdmin(adminId, adminTag) {
+            if (adminConnectorInstance) {
+                adminConnectorInstance.connectToAdmin(adminId, adminTag);
+            } else {
+                console.error('❌ AdminConnector не инициализирован');
+            }
+        }
+
+        // Инициализация приложения
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🚀 DOM загружен - инициализация приложения');
+            adminConnectorInstance = new AdminConnector();
+        });
+
+        // Обработка ошибок
+        window.addEventListener('error', (event) => {
+            console.error('❌ Глобальная ошибка:', event.error);
+        });
+
+        // Логирование для отладки
+        console.log('📱 Admin Connector загружен');
+    </script>
+</body>
+</html>
